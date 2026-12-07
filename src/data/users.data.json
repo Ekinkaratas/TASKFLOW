@@ -1,0 +1,44 @@
+[
+  {
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "name": "Ayşe Yılmaz",
+    "email": "ayse.yilmaz@example.com",
+    "role": "admin",
+    "createdAt": "2026-01-10T09:00:00.000Z"
+  },
+  {
+    "id": "16fd2706-8baf-433b-82eb-8c7fada847da",
+    "name": "Mehmet Demir",
+    "email": "mehmet.demir@example.com",
+    "role": "manager",
+    "createdAt": "2026-02-03T14:30:00.000Z"
+  },
+  {
+    "id": "a3bb189e-8bf9-3888-9912-ace4e6543002",
+    "name": "Zeynep Kaya",
+    "email": "zeynep.kaya@example.com",
+    "role": "manager",
+    "createdAt": "2026-03-15T08:45:00.000Z"
+  },
+  {
+    "id": "9b2d5c1e-4f3a-4e7b-8c6d-1a2b3c4d5e6f",
+    "name": "Can Öztürk",
+    "email": "can.ozturk@example.com",
+    "role": "member",
+    "createdAt": "2026-04-22T11:15:00.000Z"
+  },
+  {
+    "id": "e4d909c2-90d0-4b9a-b5a1-3f2e1d0c9b8a",
+    "name": "Elif Şahin",
+    "email": "elif.sahin@example.com",
+    "role": "member",
+    "createdAt": "2026-05-08T16:20:00.000Z"
+  },
+  {
+    "id": "c56a4180-65aa-42ec-a945-5fd21dec0538",
+    "name": "Burak Arslan",
+    "email": "burak.arslan@example.com",
+    "role": "member",
+    "createdAt": "2026-06-30T10:05:00.000Z"
+  }
+]
