@@ -81,14 +81,16 @@ Rapor endpoint'leri `/reports` altında ve `:userId` almıyor; görevler üzerin
 
 ### Örnek istekler
 
-**Görev oluşturma** (`POST /tasks`):
+Aşağıdaki görseller, 11 endpoint'i Postman ile tek bir görev üzerinden sırayla test ederken aldığım ekran görüntüleri: görevi oluşturdum, listeledim, güncelledim, çalışan atadım, durumunu değiştirdim, filtreledim, raporladım ve en son sildim. Görsellerin hepsi [docs/ekran_goruntuleri](docs/ekran_goruntuleri) klasöründe.
+
+#### 1. Görev oluşturma: `POST /tasks` → 201
 
 ```json
 {
   "task": {
     "title": "Login sayfası",
-    "description": "Giriş formu ve doğrulama",
-    "priority": "medium"
+    "description": "Giriş formu ve doğrulama ekranı",
+    "priority": "high"
   },
   "createdBy": {
     "creatorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -96,46 +98,91 @@ Rapor endpoint'leri `/reports` altında ve `:userId` almıyor; görevler üzerin
 }
 ```
 
-`priority` değerleri: `low`, `medium`, `high`. Bu alan isteğe bağlıdır; gönderilmezse görev öncelik bilgisi olmadan kaydedilir.
+`priority` değerleri: `low`, `medium`, `high`. Bu alan isteğe bağlıdır; gönderilmezse görev öncelik bilgisi olmadan kaydedilir. Yeni görev her zaman `pending` durumunda başlar.
 
-**Görev güncelleme** (`PATCH /tasks/:userId/:taskId`). Sadece gönderilen alanlar değişir:
+![Görev oluşturma](docs/ekran_goruntuleri/Gorev_Olusturma.jpg)
+
+#### 2. Tüm görevleri listeleme: `GET /tasks` → 200
+
+![Tüm görevleri listeleme](docs/ekran_goruntuleri/Tum_gorevleri_listeleme.jpg)
+
+#### 3. Kullanıcının görevlerini listeleme: `GET /tasks/:userId` → 200
+
+Kullanıcının oluşturduğu veya çalışan olarak atandığı görevler döner. Görselde `:userId` olarak admin kullanıldı.
+
+![Kullanıcının görevlerini listeleme](docs/ekran_goruntuleri/Kullanicinin_gorevlerini_listeleme.jpg)
+
+#### 4. Görev detayı: `GET /tasks/:userId/:taskId` → 200
+
+![Görev detayı](docs/ekran_goruntuleri/Gorev_detayi.jpg)
+
+#### 5. Görev güncelleme: `PATCH /tasks/:userId/:taskId` → 200
+
+Sadece gönderilen alanlar değişir. Görselde başlık ve öncelik değişti, açıklama aynı kaldı ve `updatedAt` eklendi.
 
 ```json
-{ "task": { "priority": "high" } }
+{
+  "task": {
+    "title": "Login ve kayıt sayfası",
+    "priority": "medium"
+  }
+}
 ```
 
-**Filtreleme** (`GET /tasks/filters`). İki parametre de isteğe bağlıdır, birlikte de kullanılabilir. Parametre verilmezse tüm görevler döner:
+![Görev güncelleme](docs/ekran_goruntuleri/Gorev_guncelleme.jpg)
 
-```
-GET /tasks/filters?status=completed
-GET /tasks/filters?priority=high
-GET /tasks/filters?status=pending&priority=high
-```
-
-**Çalışan ekleme / çıkarma** (`PATCH /tasks/:userId/:taskId/workers`). Çıkarmak için `"isDelete": true` gönderilir:
+#### 6. Göreve çalışan atama: `PATCH /tasks/:userId/:taskId/workers` → 200
 
 ```json
-{ "workerId": ["9b2d5c1e-4f3a-4e7b-8c6d-1a2b3c4d5e6f"], "isDelete": false }
+{
+  "workerId": [
+    "9b2d5c1e-4f3a-4e7b-8c6d-1a2b3c4d5e6f",
+    "e4d909c2-90d0-4b9a-b5a1-3f2e1d0c9b8a"
+  ]
+}
 ```
 
-**Durum güncelleme** (`PATCH /tasks/:userId/:taskId/status`). Değerler: `pending`, `in-progress`, `completed`:
+Çalışanları görevden çıkarmak için aynı isteğe `"isDelete": true` eklenir.
+
+![Göreve çalışan atama](docs/ekran_goruntuleri/Goreve_calisan_atama.jpg)
+
+#### 7. Durum güncelleme: `PATCH /tasks/:userId/:taskId/status` → 200
+
+Değerler: `pending`, `in-progress`, `completed`. Görselde URL'deki kullanıcı admin değil, göreve atanmış çalışan (Can Öztürk); çalışanın kendi görevinin durumunu değiştirebildiğini gösteriyor.
 
 ```json
 { "status": "in-progress" }
 ```
 
-**Raporlar** (`GET /reports/summary` ve `GET /reports/:status`):
+![Durum güncelleme](<docs/ekran_goruntuleri/Durum_guncelleme(calisan_olarak).jpg>)
 
-```json
-{
-  "success": true,
-  "data": { "total": 5, "pending": 2, "inProgress": 1, "completed": 2 }
-}
+#### 8. Filtreleme: `GET /tasks/filters` → 200
+
+İki parametre de isteğe bağlıdır, birlikte de kullanılabilir. Parametre verilmezse tüm görevler döner. Görseldeki istek:
+
+```
+GET /tasks/filters?status=in-progress&priority=medium
 ```
 
-```json
-{ "success": true, "data": { "status": "completed", "count": 2 } }
-```
+Diğer örnekler: `?status=completed`, `?priority=high`.
+
+![Filtreleme](docs/ekran_goruntuleri/Filtreleme.jpg)
+
+#### 9. Genel özet raporu: `GET /reports/summary` → 200
+
+![Genel özet raporu](<docs/ekran_goruntuleri/Genel_ozet(Reports).jpg>)
+
+#### 10. Duruma göre sayım raporu: `GET /reports/:status` → 200
+
+`:status` değeri `pending`, `in-progress` veya `completed` olabilir. Görselde `/reports/in-progress` kullanıldı.
+
+![Duruma göre sayım raporu](<docs/ekran_goruntuleri/Duruma_gore_sayim(Reports).jpg>)
+
+#### 11. Görev silme: `DELETE /tasks/:userId/:taskId` → 204
+
+Başarılı silmede yanıt gövdesi dönmez.
+
+![Görev silme](docs/ekran_goruntuleri/Gorev_silme.jpg)
 
 ### Yanıt formatı
 
@@ -372,27 +419,9 @@ Her istek tek satır olarak hem konsola hem `src/data/app.log` dosyasına yazıl
 
 Her yanıtın `x-correlation-id` header'ı, log satırındaki id ile aynıdır. Bu sayede bir isteğe ait loglar kolayca bulunur. `/health` istekleri loglanmaz.
 
-## Postman Test Ekran Görüntüleri
+Postman testleri sırasında `app.log` dosyasına yazılan kayıtlar:
 
-11 endpoint'in hepsini Postman ile tek bir görev üzerinden sırayla test ettim: önce görevi oluşturdum, aynı görevi listeledim, güncelledim, çalışan atadım, durumunu değiştirdim, filtreledim ve raporladım, en son da sildim. Görseller [docs/ekran_goruntuleri](docs/ekran_goruntuleri) klasöründe.
-
-| #   | İşlem                              | İstek                                                   | Sonuç              | Görsel                                                                                                  |
-| --- | ---------------------------------- | ------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| 1   | Görev oluşturma                    | `POST /tasks`                                           | **201 Created**    | [Gorev_Olusturma.jpg](docs/ekran_goruntuleri/Gorev_Olusturma.jpg)                                       |
-| 2   | Tüm görevleri listeleme            | `GET /tasks`                                            | **200 OK**         | [Tum_gorevleri_listeleme.jpg](docs/ekran_goruntuleri/Tum_gorevleri_listeleme.jpg)                       |
-| 3   | Kullanıcının görevlerini listeleme | `GET /tasks/:userId`                                    | **200 OK**         | [Kullanicinin_gorevlerini_listeleme.jpg](docs/ekran_goruntuleri/Kullanicinin_gorevlerini_listeleme.jpg) |
-| 4   | Görev detayı                       | `GET /tasks/:userId/:taskId`                            | **200 OK**         | [Gorev_detayi.jpg](docs/ekran_goruntuleri/Gorev_detayi.jpg)                                             |
-| 5   | Görev güncelleme                   | `PATCH /tasks/:userId/:taskId`                          | **200 OK**         | [Gorev_guncelleme.jpg](docs/ekran_goruntuleri/Gorev_guncelleme.jpg)                                     |
-| 6   | Göreve çalışan atama               | `PATCH /tasks/:userId/:taskId/workers`                  | **200 OK**         | [Goreve_calisan_atama.jpg](docs/ekran_goruntuleri/Goreve_calisan_atama.jpg)                             |
-| 7   | Durum güncelleme (çalışan olarak)  | `PATCH /tasks/:userId/:taskId/status`                   | **200 OK**         | [Durum_guncelleme(calisan_olarak).jpg](docs/ekran_goruntuleri/Durum_guncelleme%28calisan_olarak%29.jpg) |
-| 8   | Filtreleme                         | `GET /tasks/filters?status=in-progress&priority=medium` | **200 OK**         | [Filtreleme.jpg](docs/ekran_goruntuleri/Filtreleme.jpg)                                                 |
-| 9   | Genel özet raporu                  | `GET /reports/summary`                                  | **200 OK**         | [Genel_ozet(Reports).jpg](docs/ekran_goruntuleri/Genel_ozet%28Reports%29.jpg)                           |
-| 10  | Duruma göre sayım raporu           | `GET /reports/in-progress`                              | **200 OK**         | [Duruma_gore_sayim(Reports).jpg](docs/ekran_goruntuleri/Duruma_gore_sayim%28Reports%29.jpg)             |
-| 11  | Görev silme                        | `DELETE /tasks/:userId/:taskId`                         | **204 No Content** | [Gorev_silme.jpg](docs/ekran_goruntuleri/Gorev_silme.jpg)                                               |
-
-7\. istekte URL'deki kullanıcı admin değil, göreve atanmış çalışan (Can Öztürk); bu görsel, çalışanın kendi görevinin durumunu değiştirebildiğini gösteriyor.
-
-Bu isteklerin sunucu tarafındaki log kayıtları: [App_Log.jpg](docs/ekran_goruntuleri/App_Log.jpg). Her satırda zaman, correlation-id, method, adres, durum kodu ve süre görünüyor.
+![app.log kayıtları](docs/ekran_goruntuleri/App_Log.jpg)
 
 ## Yönergeye ek olarak neler var?
 
