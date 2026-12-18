@@ -372,6 +372,28 @@ Her istek tek satır olarak hem konsola hem `src/data/app.log` dosyasına yazıl
 
 Her yanıtın `x-correlation-id` header'ı, log satırındaki id ile aynıdır. Bu sayede bir isteğe ait loglar kolayca bulunur. `/health` istekleri loglanmaz.
 
+## Postman Test Ekran Görüntüleri
+
+11 endpoint'in hepsini Postman ile tek bir görev üzerinden sırayla test ettim: önce görevi oluşturdum, aynı görevi listeledim, güncelledim, çalışan atadım, durumunu değiştirdim, filtreledim ve raporladım, en son da sildim. Görseller [docs/ekran_goruntuleri](docs/ekran_goruntuleri) klasöründe.
+
+| #   | İşlem                              | İstek                                                   | Sonuç              | Görsel                                                                                                  |
+| --- | ---------------------------------- | ------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
+| 1   | Görev oluşturma                    | `POST /tasks`                                           | **201 Created**    | [Gorev_Olusturma.jpg](docs/ekran_goruntuleri/Gorev_Olusturma.jpg)                                       |
+| 2   | Tüm görevleri listeleme            | `GET /tasks`                                            | **200 OK**         | [Tum_gorevleri_listeleme.jpg](docs/ekran_goruntuleri/Tum_gorevleri_listeleme.jpg)                       |
+| 3   | Kullanıcının görevlerini listeleme | `GET /tasks/:userId`                                    | **200 OK**         | [Kullanicinin_gorevlerini_listeleme.jpg](docs/ekran_goruntuleri/Kullanicinin_gorevlerini_listeleme.jpg) |
+| 4   | Görev detayı                       | `GET /tasks/:userId/:taskId`                            | **200 OK**         | [Gorev_detayi.jpg](docs/ekran_goruntuleri/Gorev_detayi.jpg)                                             |
+| 5   | Görev güncelleme                   | `PATCH /tasks/:userId/:taskId`                          | **200 OK**         | [Gorev_guncelleme.jpg](docs/ekran_goruntuleri/Gorev_guncelleme.jpg)                                     |
+| 6   | Göreve çalışan atama               | `PATCH /tasks/:userId/:taskId/workers`                  | **200 OK**         | [Goreve_calisan_atama.jpg](docs/ekran_goruntuleri/Goreve_calisan_atama.jpg)                             |
+| 7   | Durum güncelleme (çalışan olarak)  | `PATCH /tasks/:userId/:taskId/status`                   | **200 OK**         | [Durum_guncelleme(calisan_olarak).jpg](docs/ekran_goruntuleri/Durum_guncelleme%28calisan_olarak%29.jpg) |
+| 8   | Filtreleme                         | `GET /tasks/filters?status=in-progress&priority=medium` | **200 OK**         | [Filtreleme.jpg](docs/ekran_goruntuleri/Filtreleme.jpg)                                                 |
+| 9   | Genel özet raporu                  | `GET /reports/summary`                                  | **200 OK**         | [Genel_ozet(Reports).jpg](docs/ekran_goruntuleri/Genel_ozet%28Reports%29.jpg)                           |
+| 10  | Duruma göre sayım raporu           | `GET /reports/in-progress`                              | **200 OK**         | [Duruma_gore_sayim(Reports).jpg](docs/ekran_goruntuleri/Duruma_gore_sayim%28Reports%29.jpg)             |
+| 11  | Görev silme                        | `DELETE /tasks/:userId/:taskId`                         | **204 No Content** | [Gorev_silme.jpg](docs/ekran_goruntuleri/Gorev_silme.jpg)                                               |
+
+7\. istekte URL'deki kullanıcı admin değil, göreve atanmış çalışan (Can Öztürk); bu görsel, çalışanın kendi görevinin durumunu değiştirebildiğini gösteriyor.
+
+Bu isteklerin sunucu tarafındaki log kayıtları: [App_Log.jpg](docs/ekran_goruntuleri/App_Log.jpg). Her satırda zaman, correlation-id, method, adres, durum kodu ve süre görünüyor.
+
 ## Yönergeye ek olarak neler var?
 
 Zorunlu CRUD, routing ve logger'ın yanında şunları da ekledim:
